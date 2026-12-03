@@ -111,7 +111,7 @@
     background:linear-gradient(90deg,#00e400 0 16.6%,#e6e600 16.6% 33.3%,#ff7e00 33.3% 50%,#f00 50% 66.6%,#8f3f97 66.6% 83.3%,#7e0023 83.3%); }
   .scale-dot{ position:absolute; top:50%; width:22px; height:22px; border-radius:50%;
     background:#fff; border:5px solid var(--ink); transform:translate(-50%,-50%); box-shadow:0 0 0 2px #fff;
-    transition:left 1s cubic-bezier(.2,.7,.2,1); }
+    transition:transform 1s cubic-bezier(.2,.7,.2,1); }
   .scale-labels{ display:flex; justify-content:space-between; margin-top:8px; font-size:11px; color:var(--muted);
     font-variant-numeric:tabular-nums; }
   .pol{ margin-top:24px; }
@@ -343,6 +343,14 @@ function sizeDust(){
 sizeDust();
 addEventListener('resize', sizeDust);
 
+function positionDot(pct){
+  const s = $('sdot'); if (!s) return;
+  if (pct === undefined) pct = parseFloat(s.dataset.pct || '0');
+  s.dataset.pct = pct;
+  s.style.transform = 'translate(-50%,-50%) translateX(' + (s.parentElement.clientWidth * pct / 100) + 'px)';
+}
+addEventListener('resize', () => positionDot());
+
 function initDust(color, aqi){
   dustColor = color;
   cancelAnimationFrame(dustRAF);
@@ -573,7 +581,7 @@ async function loadAir(){
         `<button class="pinbtn" id="pin-btn"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Pin ${esc(niceCity)} to compare</button>` : '');
     const sheetEl = $('sheet-body');
     sheetEl.classList.remove('rise'); void sheetEl.offsetWidth; sheetEl.classList.add('rise');
-    requestAnimationFrame(() => { const s = $('sdot'); if (s) s.style.left = pct + '%'; });
+    requestAnimationFrame(() => positionDot(pct));
     document.querySelectorAll('.pol-fill').forEach((el, i) =>
       setTimeout(() => { el.style.transform = 'scaleX(' + (el.dataset.w / 100) + ')'; }, 420 + i * 90));
     document.querySelectorAll('.pol-row').forEach(el =>
